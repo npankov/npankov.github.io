@@ -23,10 +23,12 @@
 }
 
 :root {
-  --bg-color: #030303;
-  --text-primary: #3d3d3d; /* Еле заметный темный текст */
-  --text-secondary: #2c2c2c;
-  --text-tertiary: #1f1f1f;
+  --bg-color: #0a0a0a;
+  /* Контраст с фоном не ниже 4.5:1 и без подсветки */
+  --text-primary: #9a9a9a;
+  --text-secondary: #8a8a8a;
+  --text-tertiary: #7d7d7d;
+  --glow-size: 1000px;
 }
 
 * {
@@ -53,25 +55,26 @@ body {
   justify-content: flex-start; /* Прижали к левому краю */
   align-items: center;
   z-index: 1;
+  background-color: var(--bg-color); /* Без фона color-dodge даёт серое пятно вместо света на буквах */
   padding: 2rem 10vw; /* Отступ слева 10% от экрана */
 }
 
-/* Mouse glow effect - СВЕТИТ ПОВЕРХ ТЕКСТА ОЖИВЛЯЯ ЕГО */
+/* Свет поверх текста: буквы белеют, фон остаётся почти чёрным */
 .glow-effect {
   pointer-events: none;
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 50; /* Поверх всего */
-  mix-blend-mode: color-dodge; /* Магия осветления только для текста! */
-  background: radial-gradient(
-    600px at var(--mouse-x, 50vw) var(--mouse-y, 50vh),
-    rgba(255, 255, 255, 0.6), /* Увеличена яркость фонарика */
-    transparent 70%
+  width: var(--glow-size);
+  height: var(--glow-size);
+  z-index: 50;
+  mix-blend-mode: color-dodge;
+  background: radial-gradient(closest-side, #737373, #3a3a3a 45%, #000);
+  transform: translate(
+    calc(var(--glow-x, 30vw) - 50%),
+    calc(var(--glow-y, 40vh) - 50%)
   );
-  transition: opacity 0.3s ease;
+  will-change: transform;
 }
 
 .content {
@@ -190,7 +193,7 @@ body {
 }
 
 .link:hover {
-  color: #666; /* Небольшое усиление при наведении */
+  color: #fff;
 }
 
 /* Линия при наведении */
@@ -201,7 +204,7 @@ body {
   height: 3px; /* Толстая линия */
   bottom: 0;
   left: 0; /* Начинается слева */
-  background-color: var(--text-primary);
+  background-color: currentColor;
   transition: width 0.3s ease;
 }
 
@@ -211,6 +214,10 @@ body {
 
 /* Mobile responsive */
 @media (max-width: 800px) {
+  :root {
+    --glow-size: 520px;
+  }
+
   .app-container {
     padding: 3rem 6vw;
   }
@@ -265,5 +272,13 @@ body {
   }
   .link {
     font-size: 1.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }
