@@ -9,24 +9,19 @@
 @font-face {
   font-family: 'Montserrat';
   font-style: normal;
-  font-weight: 800;
-  font-display: block;
-  src: url('/fonts/montserrat-800.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Montserrat';
-  font-style: normal;
   font-weight: 900;
   font-display: block;
   src: url('/fonts/montserrat-900.woff2') format('woff2');
 }
 
 :root {
-  --bg-color: #030303;
-  --text-primary: #3d3d3d; /* Еле заметный темный текст */
-  --text-secondary: #2c2c2c;
-  --text-tertiary: #1f1f1f;
+  /* Цвета под прямым светом: вне его .glow-effect умножает их на --shade */
+  --bg-color: #000; /* Любой другой фон под светом распадается на видимые кольца */
+  --text-primary: #fff;
+  --text-secondary: #e6e6e6;
+  --text-tertiary: #d0d0d0;
+  --shade: #9a9a9a; /* Темнее нельзя: контраст текста станет ниже 4.5:1 */
+  --glow-radius: 500px;
 }
 
 * {
@@ -53,10 +48,11 @@ body {
   justify-content: flex-start; /* Прижали к левому краю */
   align-items: center;
   z-index: 1;
+  background-color: var(--bg-color);
   padding: 2rem 10vw; /* Отступ слева 10% от экрана */
 }
 
-/* Mouse glow effect - СВЕТИТ ПОВЕРХ ТЕКСТА ОЖИВЛЯЯ ЕГО */
+/* Затемняет всё, кроме круга света; multiply сохраняет сглаживание букв */
 .glow-effect {
   pointer-events: none;
   position: fixed;
@@ -64,14 +60,14 @@ body {
   left: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 50; /* Поверх всего */
-  mix-blend-mode: color-dodge; /* Магия осветления только для текста! */
+  z-index: 50;
+  mix-blend-mode: multiply;
   background: radial-gradient(
-    600px at var(--mouse-x, 50vw) var(--mouse-y, 50vh),
-    rgba(255, 255, 255, 0.6), /* Увеличена яркость фонарика */
-    transparent 70%
+    circle var(--glow-radius) at var(--glow-x, 30vw) var(--glow-y, 40vh),
+    #fff,
+    #c8c8c8 45%,
+    var(--shade)
   );
-  transition: opacity 0.3s ease;
 }
 
 .content {
@@ -99,7 +95,7 @@ body {
   font-size: 5rem; /* Огромный */
   font-weight: 900; /* Максимально толстый */
   text-transform: uppercase;
-  letter-spacing: -0.05em;
+  letter-spacing: 0.025em;
   line-height: 0.9;
   margin-bottom: 1.5rem;
   color: var(--text-primary);
@@ -107,45 +103,23 @@ body {
 
 .title {
   font-size: 1.8rem;
-  font-weight: 800;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 1.5rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  margin-bottom: 0.75rem;
 }
 
 .meta {
   font-size: 1.1rem;
-  font-weight: 800;
   color: var(--text-tertiary);
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 1rem;
-  text-transform: uppercase;
-}
-
-.separator {
-  font-size: 0.8rem;
-  opacity: 0.5;
 }
 
 .about {
-  font-size: 1.1rem;
-  font-weight: 800;
+  font-size: 1.25rem;
   color: var(--text-secondary);
+  max-width: 36em;
+  text-wrap: balance;
   margin-bottom: 4rem;
-  line-height: 1.5;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-}
-
-.about p {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 1rem;
-  flex-wrap: wrap;
+  line-height: 1.6;
 }
 
 .info-section {
@@ -165,11 +139,15 @@ body {
   margin-bottom: 1rem;
 }
 
-.info-section p {
+.company {
   font-size: 1.4rem;
-  font-weight: 800;
   color: var(--text-primary);
-  text-transform: uppercase;
+}
+
+.role {
+  font-size: 1.1rem;
+  color: var(--text-tertiary);
+  margin-top: 0.4rem;
 }
 
 .links {
@@ -182,15 +160,13 @@ body {
   color: var(--text-primary);
   text-decoration: none;
   font-size: 1.4rem;
-  font-weight: 800;
-  text-transform: uppercase;
   position: relative;
   transition: color 0.3s ease;
   padding-bottom: 4px;
 }
 
 .link:hover {
-  color: #666; /* Небольшое усиление при наведении */
+  color: #fff;
 }
 
 /* Линия при наведении */
@@ -198,10 +174,10 @@ body {
   content: '';
   position: absolute;
   width: 0;
-  height: 3px; /* Толстая линия */
+  height: 2px;
   bottom: 0;
   left: 0; /* Начинается слева */
-  background-color: var(--text-primary);
+  background-color: currentColor;
   transition: width 0.3s ease;
 }
 
@@ -211,44 +187,32 @@ body {
 
 /* Mobile responsive */
 @media (max-width: 800px) {
+  :root {
+    --glow-radius: 260px;
+  }
+
   .app-container {
     padding: 3rem 6vw;
   }
-  
   .name {
     font-size: 3rem;
     line-height: 1;
     margin-bottom: 1rem;
-    letter-spacing: -0.02em;
   }
   .title {
-    font-size: 1.2rem;
-    margin-bottom: 1.5rem;
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
   }
-  .meta {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.6rem;
-    font-size: 0.9rem;
-  }
-  .separator {
-    display: none;
-  }
-  .header {
-    margin-bottom: 3.5rem;
-  }
-  .about {
-    margin-bottom: 3.5rem;
+  .meta,
+  .role {
     font-size: 1rem;
   }
-  .about p {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
+  .header,
+  .about {
+    margin-bottom: 3rem;
   }
-  .break-mobile {
-    display: block;
-    margin-bottom: 0.3rem;
+  .about {
+    font-size: 1.1rem;
   }
   .info-section {
     margin-bottom: 2.5rem;
@@ -257,13 +221,19 @@ body {
     font-size: 0.8rem;
     margin-bottom: 0.5rem;
   }
-  .info-section p {
+  .company,
+  .link {
     font-size: 1.2rem;
   }
   .links {
     gap: 2rem;
   }
-  .link {
-    font-size: 1.2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }
