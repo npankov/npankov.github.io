@@ -23,12 +23,13 @@
 }
 
 :root {
-  --bg-color: #0a0a0a;
-  /* Контраст с фоном не ниже 4.5:1 и без подсветки */
-  --text-primary: #9a9a9a;
-  --text-secondary: #8a8a8a;
-  --text-tertiary: #7d7d7d;
-  --glow-size: 1000px;
+  /* Цвета под прямым светом: вне его .glow-effect умножает их на --shade */
+  --bg-color: #111;
+  --text-primary: #fff;
+  --text-secondary: #e6e6e6;
+  --text-tertiary: #d0d0d0;
+  --shade: #9a9a9a; /* Темнее нельзя: контраст текста станет ниже 4.5:1 */
+  --glow-radius: 500px;
 }
 
 * {
@@ -55,26 +56,26 @@ body {
   justify-content: flex-start; /* Прижали к левому краю */
   align-items: center;
   z-index: 1;
-  background-color: var(--bg-color); /* Без фона color-dodge даёт серое пятно вместо света на буквах */
+  background-color: var(--bg-color);
   padding: 2rem 10vw; /* Отступ слева 10% от экрана */
 }
 
-/* Свет поверх текста: буквы белеют, фон остаётся почти чёрным */
+/* Затемняет всё, кроме круга света; multiply сохраняет сглаживание букв */
 .glow-effect {
   pointer-events: none;
   position: fixed;
   top: 0;
   left: 0;
-  width: var(--glow-size);
-  height: var(--glow-size);
+  width: 100vw;
+  height: 100vh;
   z-index: 50;
-  mix-blend-mode: color-dodge;
-  background: radial-gradient(closest-side, #737373, #3a3a3a 45%, #000);
-  transform: translate(
-    calc(var(--glow-x, 30vw) - 50%),
-    calc(var(--glow-y, 40vh) - 50%)
+  mix-blend-mode: multiply;
+  background: radial-gradient(
+    circle var(--glow-radius) at var(--glow-x, 30vw) var(--glow-y, 40vh),
+    #fff,
+    #c8c8c8 45%,
+    var(--shade)
   );
-  will-change: transform;
 }
 
 .content {
@@ -102,7 +103,7 @@ body {
   font-size: 5rem; /* Огромный */
   font-weight: 900; /* Максимально толстый */
   text-transform: uppercase;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.02em;
   line-height: 0.9;
   margin-bottom: 1.5rem;
   color: var(--text-primary);
@@ -215,7 +216,7 @@ body {
 /* Mobile responsive */
 @media (max-width: 800px) {
   :root {
-    --glow-size: 520px;
+    --glow-radius: 260px;
   }
 
   .app-container {
