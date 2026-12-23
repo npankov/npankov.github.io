@@ -1,0 +1,239 @@
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('/fonts/montserrat-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 900;
+  font-display: block;
+  src: url('/fonts/montserrat-900.woff2') format('woff2');
+}
+
+:root {
+  /* Цвета под прямым светом: вне его .glow-effect умножает их на --shade */
+  --bg-color: #000; /* Любой другой фон под светом распадается на видимые кольца */
+  --text-primary: #fff;
+  --text-secondary: #e6e6e6;
+  --text-tertiary: #d0d0d0;
+  --shade: #9a9a9a; /* Темнее нельзя: контраст текста станет ниже 4.5:1 */
+  --glow-radius: 500px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Montserrat', sans-serif; /* Прямой, толстый и геометричный */
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden; 
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.app-container {
+  position: relative;
+  min-height: 100vh;
+  width: 100vw;
+  display: flex;
+  justify-content: flex-start; /* Прижали к левому краю */
+  align-items: center;
+  z-index: 1;
+  background-color: var(--bg-color);
+  padding: 2rem 10vw; /* Отступ слева 10% от экрана */
+}
+
+/* Затемняет всё, кроме круга света; multiply сохраняет сглаживание букв */
+.glow-effect {
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 50;
+  mix-blend-mode: multiply;
+  background: radial-gradient(
+    circle var(--glow-radius) at var(--glow-x, 30vw) var(--glow-y, 40vh),
+    #fff,
+    #c8c8c8 45%,
+    var(--shade)
+  );
+}
+
+.content {
+  z-index: 10;
+  text-align: left; /* Текст по левому краю */
+  animation: fadeIn 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  opacity: 0;
+  transform: translateX(-20px); /* Появление слева направо */
+  max-width: 800px;
+  width: 100%;
+}
+
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.header {
+  margin-bottom: 5rem;
+}
+
+.name {
+  font-size: 5rem; /* Огромный */
+  font-weight: 900; /* Максимально толстый */
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  line-height: 0.9;
+  margin-bottom: 1.5rem;
+  color: var(--text-primary);
+}
+
+.title {
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  margin-bottom: 0.75rem;
+}
+
+.meta {
+  font-size: 1.1rem;
+  color: var(--text-tertiary);
+}
+
+.about {
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+  max-width: 36em;
+  text-wrap: balance;
+  margin-bottom: 4rem;
+  line-height: 1.6;
+}
+
+.info-section {
+  margin-bottom: 3rem;
+}
+
+.info-section:last-child {
+  margin-bottom: 0;
+}
+
+.section-title {
+  font-size: 0.9rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--text-tertiary);
+  margin-bottom: 1rem;
+}
+
+.company {
+  font-size: 1.4rem;
+  color: var(--text-primary);
+}
+
+.role {
+  font-size: 1.1rem;
+  color: var(--text-tertiary);
+  margin-top: 0.4rem;
+}
+
+.links {
+  display: flex;
+  gap: 3rem;
+  justify-content: flex-start; /* Выравнивание ссылок влево */
+}
+
+.link {
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 1.4rem;
+  position: relative;
+  transition: color 0.3s ease;
+  padding-bottom: 4px;
+}
+
+.link:hover {
+  color: #fff;
+}
+
+/* Линия при наведении */
+.link::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: 0;
+  left: 0; /* Начинается слева */
+  background-color: currentColor;
+  transition: width 0.3s ease;
+}
+
+.link:hover::after {
+  width: 100%;
+}
+
+/* Mobile responsive */
+@media (max-width: 800px) {
+  :root {
+    --glow-radius: 260px;
+  }
+
+  .app-container {
+    padding: 3rem 6vw;
+  }
+  .name {
+    font-size: 3rem;
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .title {
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+  .meta,
+  .role {
+    font-size: 1rem;
+  }
+  .header,
+  .about {
+    margin-bottom: 3rem;
+  }
+  .about {
+    font-size: 1.1rem;
+  }
+  .info-section {
+    margin-bottom: 2.5rem;
+  }
+  .section-title {
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+  }
+  .company,
+  .link {
+    font-size: 1.2rem;
+  }
+  .links {
+    gap: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
